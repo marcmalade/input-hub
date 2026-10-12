@@ -1,0 +1,31 @@
+{
+  "format": "input-hub-project",
+  "version": 1,
+  "sources": [
+    {"id": "a", "type": "synthetic", "running": true, "configuration": {
+      "update_hz": {"kind": "double", "value": 120},
+      "frequency_hz": {"kind": "double", "value": 2},
+      "seed": {"kind": "int64", "value": "42"}
+    }},
+    {"id": "b", "type": "synthetic", "running": true, "configuration": {
+      "update_hz": {"kind": "double", "value": 30},
+      "frequency_hz": {"kind": "double", "value": 1},
+      "seed": {"kind": "int64", "value": "43"}
+    }}
+  ],
+  "signal_settings": {
+    "/ih/v1/source/synthetic/a/sine": {"alias": "Performance pulse", "role": "energy", "normalize": false, "invert": false, "smooth": 0}
+  },
+  "calibration": {},
+  "interaction_policies": {},
+  "routes": [{
+    "id": "synthetic_demo_osc",
+    "source": "/ih/v1/source/synthetic/a/sine",
+    "address": "/ih/v1/source/synthetic/a/sine",
+    "enabled": true,
+    "processors": [],
+    "output": {"kind": "osc", "host": "127.0.0.1", "port": 9010}
+  }],
+  "perception": {"profile": 1, "face": false, "flow": false, "grid_columns": 4, "grid_rows": 4, "threshold": 0.08},
+  "ui": {"selected_signal": "/ih/v1/source/synthetic/a/sine", "source_filter": "a"}
+}

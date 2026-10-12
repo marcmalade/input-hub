@@ -1,0 +1,7 @@
+/build*/
+/.deps/
+/.vs/
+/artifacts/
+*.user
+__pycache__/
+/aqtinstall.log

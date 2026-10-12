@@ -1,0 +1,30 @@
+{
+  "format": "input-hub-project",
+  "version": 1,
+  "sources": [
+    {"id":"a","type":"synthetic","running":true,"configuration":{"update_hz":{"kind":"double","value":120},"frequency_hz":{"kind":"double","value":2}}},
+    {"id":"camera","type":"video","running":true,"configuration":{"width":{"kind":"int64","value":"864"},"height":{"kind":"int64","value":"480"},"fps":{"kind":"double","value":15}}},
+    {"id":"microphone","type":"audio","running":true,"configuration":{}},
+    {"id":"udp","type":"osc","running":true,"configuration":{"port":{"kind":"int64","value":"9000"},"bind_address":{"kind":"string","value":"127.0.0.1"}}},
+    {"id":"midi","type":"midi","running":true,"configuration":{}},
+    {"id":"gamepad","type":"gamepad","running":true,"configuration":{}},
+    {"id":"orion","type":"leap_orion","running":true,"configuration":{}},
+    {"id":"legacy","type":"leap_gestures","running":true,"configuration":{}},
+    {"id":"video_analysis","type":"perception","running":true,"configuration":{}},
+    {"id":"audio_analysis","type":"perception","running":true,"configuration":{}},
+    {"id":"leap_analysis","type":"perception","running":true,"configuration":{}},
+    {"id":"face_analysis","type":"perception","running":true,"configuration":{}}
+  ],
+  "signal_settings": {},
+  "calibration": {},
+  "interaction_policies": {
+    "focus_x":{"selection":0,"maximum_age_ns":"500000000","candidates":[{"path":"/ih/v1/source/synthetic/a/sine","weight":1}]}
+  },
+  "routes": [
+    {"id":"camera_motion","source":"/ih/v1/source/video/camera/motion/energy","address":"/ih/v1/source/video/camera/motion/energy","enabled":true,"processors":[],"output":{"kind":"osc","host":"127.0.0.1","port":9010}},
+    {"id":"focus","source":"/ih/v1/interaction/focus_x","address":"/ih/v1/interaction/focus_x","enabled":true,"processors":[],"output":{"kind":"osc","host":"127.0.0.1","port":9011}},
+    {"id":"midi_loopback","source":"/ih/v1/source/synthetic/a/sine","address":"","enabled":true,"processors":[],"output":{"kind":"midi","port_name":"Default App Loopback (A)","message":1,"channel":0,"number":20,"velocity":100,"note_ms":100}}
+  ],
+  "perception":{"profile":1,"face":false,"flow":false,"grid_columns":4,"grid_rows":4,"threshold":0.08},
+  "ui":{"selected_signal":"/ih/v1/source/video/camera/motion/energy","source_filter":"camera"}
+}

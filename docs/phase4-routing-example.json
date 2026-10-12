@@ -1,0 +1,38 @@
+{
+  "policies": {
+    "focus_x": {
+      "selection": "weighted_blend",
+      "maximum_age_ms": 500,
+      "candidates": [
+        {"path": "/ih/v1/source/leap/orion/semantic/a/x", "weight": 0.8},
+        {"path": "/ih/v1/source/video/camera/motion/x", "weight": 0.2}
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "custom_energy_osc",
+      "source": "/ih/v1/interaction/energy",
+      "address": "/custom/performance/energy",
+      "processors": [
+        {"op": "clamp", "a": 0.0, "b": 1.0},
+        {"op": "attack_release", "a": 0.03, "b": 0.2}
+      ],
+      "output": {"kind": "osc", "host": "127.0.0.1", "port": 9020}
+    },
+    {
+      "id": "custom_motion_onset_cc",
+      "source": "/ih/v1/event/video/camera/motion/onset",
+      "output": {
+        "kind": "midi",
+        "port_name": "Default App Loopback (A)",
+        "message": "cc",
+        "channel": 0,
+        "number": 74
+      }
+    }
+  ],
+  "templates": [
+    {"name": "touchdesigner", "host": "127.0.0.1", "port": 9021}
+  ]
+}
