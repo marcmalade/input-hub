@@ -130,11 +130,30 @@ void Engine::run(std::stop_token stop){
             const bool missing=!it->sample.valid||it->age_ns>500'000'000;
             const auto now=Clock::now();
             if(!discrete&&missing&&!hold_last_){
+                route.deferred_packet.reset();
                 route.monitor.error=it->sample.valid?"source stale":"source invalid";
                 route.monitor.hz=0;route.monitor.processed.reset();route.monitor.output.reset();
                 route.pipeline=Pipeline(route.config.processors);continue;
             }
+            const auto output_hz=output_hz_.load();
+            const bool output_due=output_hz==0||!route.last_delivery
+                ||now-route.last_delivery>=1'000'000'000/output_hz;
+            auto send_packet=[&](const RoutePacket& packet){
+                route.last_delivery=now;
+                if(route.config.destination->enqueue(packet)){
+                    route.monitor.output=packet.value;const auto previous=route.monitor.last_output;
+                    if(previous&&packet.source_time>previous)route.monitor.hz=1e9/double(packet.source_time-previous);
+                    route.monitor.last_output=packet.source_time;++route.monitor.updates;route.monitor.error.clear();
+                    route.output_confidence=packet.confidence;route.pending_packet.reset();
+                }else{if(!discrete)route.pending_packet=packet;++route.monitor.drops;route.monitor.error="destination queue full or stopped";}
+            };
             auto deliver=[&](const Sample& sample,bool force=false){
+                if(!discrete){
+                    // The latest sample supersedes both an unsent update and
+                    // a failed attempt, even if it matches the last output.
+                    route.deferred_packet.reset();
+                    route.pending_packet.reset();
+                }
                 route.monitor.raw=sample.value;route.monitor.source_time=sample.timestamp;
                 if(!sample.valid){route.monitor.error="source invalid";return;}
                 const auto n=numeric(sample.value);if(!n){route.monitor.error="source is not scalar";++route.monitor.errors;return;}
@@ -146,18 +165,15 @@ void Engine::run(std::stop_token stop){
                     *processed=std::clamp(*processed,lower,1.);route.monitor.output_min=lower;}
                 for(auto p=route.config.processors.rbegin();p!=route.config.processors.rend();++p)if(p->operation==Operation::Clamp){route.monitor.output_min=p->a<0?-1.:0.;break;}
                 route.monitor.processed=*processed;
-                const auto output_hz=output_hz_.load();
-                if(!force&&!discrete&&output_hz>0&&route.last_delivery&&(now-route.last_delivery<1'000'000'000/output_hz||(route.monitor.output&&sample.timestamp-route.monitor.last_output<1'000'000'000/output_hz)))return;
                 if(!force&&!discrete&&output_hz>0&&route.monitor.output&&now-route.last_delivery<1'000'000'000)
                     if(auto old=numeric(*route.monitor.output);old&&std::abs(*old-*processed)<.0001)return;
                 RoutePacket packet{route.config.id,route.config.address,*processed,sample.timestamp,sample.confidence,discrete};
-                route.last_delivery=now;
-                if(route.config.destination->enqueue(packet)){
-                    route.monitor.output=*processed;const auto previous=route.monitor.last_output;
-                    if(previous&&sample.timestamp>previous)route.monitor.hz=1e9/double(sample.timestamp-previous);
-                    route.monitor.last_output=sample.timestamp;++route.monitor.updates;route.monitor.error.clear();
-                    route.output_confidence=sample.confidence;route.pending_packet.reset();
-                }else{if(!discrete)route.pending_packet=packet;++route.monitor.drops;route.monitor.error="destination queue full or stopped";}
+                if(!force&&!discrete&&!output_due){
+                    // Retain the newest value until the next permitted send,
+                    // even if a sparse source produces no subsequent updates.
+                    route.deferred_packet=std::move(packet);return;
+                }
+                send_packet(packet);
             };
             if(discrete){for(const auto& event:batch.events)if(event.signal==it->id)deliver(event.original);
                 if(batch.missed){route.monitor.drops+=batch.missed;route.monitor.error="event journal overflow";}}
@@ -167,7 +183,14 @@ void Engine::run(std::stop_token stop){
                     if(route.monitor.error=="holding last value")route.monitor.error.clear();
                     route.last_valid=it->sample;
                     if(route.reshape||it->updates!=route.last_updates){const bool force=route.reshape;route.reshape=false;route.last_updates=it->updates;deliver(it->sample,force);}
+                    else if(route.deferred_packet&&output_due){
+                        send_packet(*route.deferred_packet);route.deferred_packet.reset();
+                    }
                 }else{
+                    // Held outputs may preserve the final valid change. Do not
+                    // release a deferred packet from a disconnected source.
+                    if(route.deferred_packet&&it->sample.valid)route.pending_packet=std::move(route.deferred_packet);
+                    route.deferred_packet.reset();
                     // A route created/reloaded after a sparse control last
                     // changed can start from that known valid value, marked
                     // HELD. An invalid/uninitialized source never invents zero.

@@ -119,6 +119,17 @@ void queue_concurrency() {
         check(value == i, "queue reordered data");
     }
     producer.join();
+    SpscQueue<Update, 2> typed;
+    const auto text=std::make_shared<const std::string>("caption");
+    const auto raw=std::make_shared<const std::string>("original");
+    const Update input{7,{text,raw,Clock::now(),true,.8}};
+    Update output;
+    for(int i=0;i<8;++i) {
+        check(typed.try_push(input)&&typed.try_pop(output),"typed queue did not wrap");
+        check(output.signal==input.signal&&std::get<Text>(output.sample.value)==text
+            &&std::get<Text>(*output.sample.raw_value)==raw&&output.sample.timestamp==input.sample.timestamp,
+            "typed queue lost immutable data or timestamp");
+    }
     Channel channel("overflow");
     for (int i = 0; i < 2048; ++i) check(channel.publish(0, sample()), "queue too small");
     check(!channel.publish(0, sample()) && channel.dropped == 1, "overflow not observable");

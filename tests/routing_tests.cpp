@@ -11,10 +11,11 @@
 using namespace inputhub;
 namespace {
 struct Sink: routing::Destination {
-    mutable std::mutex mutex;std::vector<routing::RoutePacket> packets;std::atomic<bool> fail{false};
-    bool enqueue(const routing::RoutePacket& p)override{std::lock_guard lock(mutex);if(fail)return false;packets.push_back(p);return true;}
-    routing::DestinationStatus status()const override{return {!fail,fail?"failed":"ready",packets.size()};}
+    mutable std::mutex mutex;std::vector<routing::RoutePacket> packets;std::vector<Timestamp> dispatch_times;std::atomic<bool> fail{false};
+    bool enqueue(const routing::RoutePacket& p)override{std::lock_guard lock(mutex);if(fail)return false;packets.push_back(p);dispatch_times.push_back(Clock::now());return true;}
+    routing::DestinationStatus status()const override{std::lock_guard lock(mutex);return {!fail,fail?"failed":"ready",packets.size()};}
     std::vector<routing::RoutePacket> copy()const{std::lock_guard lock(mutex);return packets;}
+    std::vector<Timestamp> times()const{std::lock_guard lock(mutex);return dispatch_times;}
 };
 bool near(double a,double b){return std::abs(a-b)<1e-5;}
 void policies(){
@@ -129,11 +130,71 @@ void bounded_outputs(){
     auto sink=std::make_shared<Sink>();routing::Engine router(registry);assert(router.add({"bounded","/ih/v1/source/bounded/x","/x",{},sink}));router.set_output_policy(true,20);router.start();
     const auto begin=Clock::now();for(int i=0;i<80;++i){registry.publish(signal,{i%2?2.:-2.,{},Clock::now(),true,1});std::this_thread::sleep_for(std::chrono::milliseconds(3));}
     router.stop();auto packets=sink->copy();assert(!packets.empty()&&packets.size()<=std::size_t((Clock::now()-begin)/50'000'000+2));
-    for(std::size_t i=0;i<packets.size();++i){assert(std::abs(std::get<double>(packets[i].value))<=1);if(i)assert(packets[i].source_time-packets[i-1].source_time>=50'000'000);}
+    const auto times=sink->times();
+    for(std::size_t i=0;i<packets.size();++i){
+        assert(std::abs(std::get<double>(packets[i].value))<=1);
+        if(i){assert(packets[i].source_time>packets[i-1].source_time);assert(times[i]-times[i-1]>=48'000'000);}
+    }
     sink=std::make_shared<Sink>();routing::Engine unchanged(registry);assert(unchanged.add({"constant","/ih/v1/source/bounded/x","/x",{},sink}));unchanged.set_output_policy(true,30);unchanged.start();
     for(int i=0;i<80;++i){registry.publish(signal,{.5,{},Clock::now(),true,1});std::this_thread::sleep_for(std::chrono::milliseconds(3));}unchanged.stop();assert(sink->copy().size()<=2);
     Registry events;auto id=events.register_signal({"/ih/v1/event/bounded/pulse","Pulse","bounded",SignalType::Event,DataLevel::Events});sink=std::make_shared<Sink>();routing::Engine discrete(events);assert(discrete.add({"events","/ih/v1/event/bounded/pulse","/pulse",{},sink}));discrete.set_output_policy(true,10);discrete.start();
     const auto original=Clock::now()-1'000'000;for(int i=0;i<20;++i)assert(events.publish(id,{1.,{},original+i,true,1}));std::this_thread::sleep_for(std::chrono::milliseconds(40));discrete.stop();auto output=sink->copy();assert(output.size()==20&&output.front().source_time==original);
+}
+void throttled_output_delivers_trailing_change(){
+    Registry registry;
+    const auto id=registry.register_signal({"/ih/v1/source/sparse/cap","Capped","sparse"});
+    auto sink=std::make_shared<Sink>();
+    routing::Engine router(registry);
+    assert(router.add({"capped","/ih/v1/source/sparse/cap","/cap",{},sink}));
+    router.set_output_policy(true,5);
+    router.start();
+    const auto wait_for=[&](std::size_t count){
+        const auto until=Clock::now()+450'000'000;
+        while(Clock::now()<until&&sink->copy().size()<count)
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        return sink->copy().size()>=count;
+    };
+    assert(registry.publish(id,{.1,{},Clock::now(),true,1}));
+    assert(wait_for(1));
+    assert(registry.publish(id,{.4,{},Clock::now(),true,1}));
+    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    const auto latest_time=Clock::now();
+    assert(registry.publish(id,{.8,{},latest_time,true,.75}));
+    assert(wait_for(2));
+    router.stop();
+    const auto packets=sink->copy();
+    assert(packets.size()==2&&near(std::get<double>(packets.back().value),.8));
+    assert(packets.back().source_time==latest_time&&packets.back().confidence==.75);
+}
+void superseded_queue_failure_is_not_replayed(){
+    Registry registry;
+    const auto id=registry.register_signal({"/ih/v1/source/sparse/retry","Retry","sparse"});
+    auto sink=std::make_shared<Sink>();
+    routing::Engine router(registry);
+    assert(router.add({"retry","/ih/v1/source/sparse/retry","/retry",{},sink}));
+    router.set_output_policy(true,30);
+    router.set_hold_last(true);
+    router.start();
+    const auto wait_for=[&](auto condition, Timestamp timeout_ns){
+        const auto until=Clock::now()+timeout_ns;
+        while(Clock::now()<until&&!condition())
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        return condition();
+    };
+    assert(registry.publish(id,{.2,{},Clock::now(),true,1}));
+    assert(wait_for([&]{return sink->copy().size()==1;},450'000'000));
+
+    sink->fail=true;
+    assert(registry.publish(id,{.9,{},Clock::now(),true,1}));
+    assert(wait_for([&]{return router.monitors()[0].drops>=1;},450'000'000));
+    // The control returns to the last delivered value before the destination recovers.
+    assert(registry.publish(id,{.2,{},Clock::now(),true,1}));
+    assert(wait_for([&]{auto m=router.monitors()[0];return m.processed&&near(std::get<double>(*m.processed),.2);},450'000'000));
+    sink->fail=false;
+    assert(wait_for([&]{return sink->copy().size()>=2;},1'350'000'000));
+    router.stop();
+    const auto packets=sink->copy();
+    assert(near(std::get<double>(packets.back().value),.2));
 }
 void sparse_outputs(){
     Registry registry;auto id=registry.register_signal({"/ih/v1/source/sparse/x","Sparse","sparse"});
@@ -171,4 +232,4 @@ void sparse_outputs(){
     assert(sink->copy().size()==1&&sink->copy()[0].source_time==known_time);
 }
 }
-int main(){policies();processors();routes();bounded_outputs();sparse_outputs();std::cout<<"Phase 4 interaction and routes: PASS\n";}
+int main(){policies();processors();routes();bounded_outputs();throttled_output_delivers_trailing_change();superseded_queue_failure_is_not_replayed();sparse_outputs();std::cout<<"Phase 4 interaction and routes: PASS\n";}

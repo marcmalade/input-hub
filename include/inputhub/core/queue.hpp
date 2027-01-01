@@ -3,6 +3,7 @@
 #include <atomic>
 #include <cstddef>
 #include <type_traits>
+#include <utility>
 
 namespace inputhub {
 #ifdef _MSC_VER
@@ -13,20 +14,22 @@ namespace inputhub {
 template<class T, std::size_t Capacity>
 class SpscQueue {
     static_assert(Capacity > 1);
-    static_assert(std::is_nothrow_copy_assignable_v<T>);
+    static_assert(std::is_nothrow_move_assignable_v<T>);
 public:
-    bool try_push(const T& value) noexcept {
+    // Move between the caller and the slot: variant copy assignment is not
+    // guaranteed noexcept even when copying every payload would be safe.
+    bool try_push(T value) noexcept {
         const auto write = write_.load(std::memory_order_relaxed);
         const auto next = (write + 1) % (Capacity + 1);
         if (next == read_.load(std::memory_order_acquire)) return false;
-        values_[write] = value;
+        values_[write] = std::move(value);
         write_.store(next, std::memory_order_release);
         return true;
     }
     bool try_pop(T& value) noexcept {
         const auto read = read_.load(std::memory_order_relaxed);
         if (read == write_.load(std::memory_order_acquire)) return false;
-        value = values_[read];
+        value = std::move(values_[read]);
         read_.store((read + 1) % (Capacity + 1), std::memory_order_release);
         return true;
     }

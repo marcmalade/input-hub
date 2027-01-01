@@ -75,7 +75,7 @@ public:
 private:
     struct Entry { RouteConfig config;Pipeline pipeline;RouteMonitor monitor;std::uint64_t last_updates{};
         std::optional<Sample> last_valid;Timestamp last_delivery{};double output_confidence{1};bool reshape{};
-        std::optional<RoutePacket> pending_packet; };
+        std::optional<RoutePacket> pending_packet,deferred_packet; };
     void run(std::stop_token stop);
     const Registry& registry_;
     mutable std::mutex mutex_;
