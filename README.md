@@ -27,6 +27,22 @@ selectable Leap stereo IR image data and previews, adjustable persistence decay,
 and Windows desktop launch without a console window. See the tutorial for use
 and the round-5 correction report for validation and deployment evidence.
 
+## Windows 64-bit · Portable v1.0.0
+
+**[Télécharger INPUT HUB pour Windows x64 sans Orion · Download the portable .exe without Orion](https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe)** (39 MB)
+
+### Démarrage rapide
+
+1. Double-cliquez sur `INPUT-HUB-1.0.0-win64-portable.exe` et choisissez un dossier vide pour l’extraction.
+2. Ouvrez ce dossier et double-cliquez sur **`inputhub.exe`**. Gardez les DLL et les sous-dossiers à côté de l’application.
+3. Pour essayer INPUT HUB sans périphérique, cliquez sur **Synthetic demo**.
+
+### Quick start
+
+1. Run `INPUT-HUB-1.0.0-win64-portable.exe` and choose an empty folder for extraction.
+2. Open that folder and double-click **`inputhub.exe`**. Keep the DLLs and subfolders alongside the application.
+3. To try INPUT HUB without hardware, click **Synthetic demo**.
+
 ## Build on Windows
 
 Requirements: CMake 3.24+, a C++20 compiler, Windows SDK, Qt 6.8+ with Quick,
