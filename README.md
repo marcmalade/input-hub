@@ -2,15 +2,11 @@
 
 Seventh Moon Labs — standalone creative sensor/data hub.
 
+[Read this page in French](README.fr.md)
+
 ## Windows 64-bit · Portable v1.0.0
 
-**[Télécharger INPUT HUB pour Windows x64 sans Orion · Download the portable .exe without Orion](https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe)** (39 MB)
-
-### Démarrage rapide
-
-1. Double-cliquez sur `INPUT-HUB-1.0.0-win64-portable.exe` et choisissez un dossier vide pour l’extraction.
-2. Ouvrez ce dossier et double-cliquez sur **`inputhub.exe`**. Gardez les DLL et les sous-dossiers à côté de l’application.
-3. Pour essayer INPUT HUB sans périphérique, cliquez sur **Synthetic demo**.
+**[Download INPUT HUB for 64-bit Windows without Orion (.exe)](https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe)** (39 MB)
 
 ### Quick start
 
