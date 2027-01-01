@@ -10,6 +10,8 @@ Le lien ci-dessous permet de télécharger directement la version portable pour 
 
 **[Télécharger INPUT HUB pour Windows 64 bits sans Orion (.exe)](https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe)** (39 Mo)
 
+[Notes de version en français](docs/RELEASE_1.0.0.fr.md)
+
 ### Démarrage rapide
 
 1. Double-cliquez sur `INPUT-HUB-1.0.0-win64-portable.exe` et choisissez un dossier vide pour l’extraction.
