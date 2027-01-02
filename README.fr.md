@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe"><img src="docs/media/download-fr.svg" width="396" alt="Télécharger INPUT HUB portable pour Windows 64 bits sans Orion"></a>
+  <a href="https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe"><img src="docs/media/download-fr.svg" width="396" alt="Télécharger INPUT HUB portable pour Windows 64 bits sans Orion"></a><br>
+  <a href="https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/3.2.1/tracking-software-windows-3.2.1.zip">Télécharger Orion 3.2.1 pour Windows (ZIP, 508 Mo)</a> · <a href="#entrées-et-pilotes">Guide des entrées et dépendances</a>
 </p>
 
 <p align="center">
