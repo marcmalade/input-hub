@@ -8,7 +8,10 @@
 2. Lancez le fichier et choisissez un dossier vide pour l’extraction.
 3. Dans ce dossier, double-cliquez sur **`inputhub.exe`**. Gardez les DLL et les sous-dossiers à côté de l’application.
 
-Cette version portable est distribuée sans les bibliothèques Orion `Leap.dll` et `LeapC.dll`.
+## Entrées et dépendances
+
+- [Télécharger Orion 3.2.1 pour Windows chez Ultraleap (ZIP, 508 Mo)](https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/3.2.1/tracking-software-windows-3.2.1.zip) pour le Leap Motion Controller de première génération. La version portable est livrée sans les bibliothèques `LeapC.dll` et `Leap.dll`.
+- [Consulter le guide des entrées et dépendances](https://github.com/marcmalade/input-hub/blob/main/README.fr.md#entr%C3%A9es-et-pilotes) pour configurer le Leap, les autorisations de la caméra et du microphone, les contrôleurs MIDI, les manettes et les entrées OSC.
 
 ## Correctif de routage
 
