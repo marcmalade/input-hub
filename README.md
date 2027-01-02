@@ -1,49 +1,137 @@
-# INPUT HUB
+<p align="center">
+  <img src="docs/media/seventh-moon-labs.svg" width="324" alt="Seventh Moon Labs">
+</p>
 
-Seventh Moon Labs — standalone creative sensor/data hub.
+<h1 align="center">INPUT HUB</h1>
 
-[Read this page in French](README.fr.md)
+<p align="center">
+  <strong>English</strong> · <a href="README.fr.md">Read in French</a> · <a href="#leap-motion-controller-1">Leap Motion setup</a> · <a href="#inputs-and-drivers">Other inputs</a>
+</p>
 
-## Windows 64-bit · Portable v1.0.0
+<p align="center">
+  <a href="https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe"><img src="docs/media/download-en.svg" width="396" alt="Download INPUT HUB portable for Windows x64 without Orion"></a>
+</p>
 
-**[Download INPUT HUB for 64-bit Windows without Orion (.exe)](https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe)** (39 MB)
+<p align="center">
+  <a href="https://github.com/marcmalade/input-hub/releases/tag/v1.0.0">Release notes in English</a> · <a href="docs/RELEASE_1.0.0.fr.md">Release notes in French</a>
+</p>
 
-[Release notes in English](https://github.com/marcmalade/input-hub/releases/tag/v1.0.0) · [Release notes in French](docs/RELEASE_1.0.0.fr.md)
+**[Windows x64 portable (.exe)](https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe) · v1.0.0 · 39 MB · Without Orion**
 
-### Quick start
+Move across the stage to pan a projection. Pinch two fingers to play a note. Sing into a microphone to change the opacity of a video layer.
 
-1. Run `INPUT-HUB-1.0.0-win64-portable.exe` and choose an empty folder for extraction.
-2. Open that folder and double-click **`inputhub.exe`**. Keep the DLLs and subfolders alongside the application.
-3. To try INPUT HUB without hardware, click **Synthetic demo**.
+INPUT HUB measures motion and sound, tracks hands and reads controllers. Pick a signal, set its range and send it to your music or video software over **OSC** or **MIDI**. Share the camera image or a motion mask through **Spout**.
 
-## Overview
+## Screenshots
 
-Phases 1–6 implement a C++20 engine, dynamic signal registry, monotonic timing,
-timestamped event journal, nine synthetic generators and real video, audio, OSC,
-Windows multiport MIDI, GameInput controllers and optional Orion acquisition.
-A monochrome Qt 6/QML desktop diagnostic shows source health, video masks,
-spatial grids, spectrum, indexed hand geometry, optional face landmarks, events,
-signal validity/confidence, measured frequency, short histories, interaction
-policies, route values/errors and media-sender health. The phase-4 runtime also
-provides OSC/OSCQuery, MIDI output and Spout media senders.
+Click any image for the full-size view. The Leap IR panel shows a stereo test pattern.
 
-Phase 6 adds project-driven headless operation, bounded failure handling,
-independent replay, atomic project saves, interrupted-record recovery, rotating
-logs, crash diagnostics and Windows deployment. See the [user guide](docs/USER_GUIDE.md),
-[headless guide](docs/HEADLESS.md), [build/release guide](docs/DEVELOPMENT.md) and
-[validation report](docs/PHASE_6_VALIDATION.md) for the actual release gate.
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>Route a signal</strong><br>
+      <a href="docs/help/screenshots/workspace.png"><img src="docs/help/screenshots/workspace.png" width="100%" alt="Camera motion, audio peak and an OSC route with four video previews"></a></td>
+    <td width="50%" align="center" valign="top"><strong>See where motion happens</strong><br>
+      <a href="docs/help/screenshots/advanced-selected.png"><img src="docs/help/screenshots/advanced-selected.png" width="100%" alt="A test pattern, its motion mask and the energy of each grid cell"></a></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>Compare both Leap IR cameras</strong><br>
+      <a href="docs/help/screenshots/round5-infrared.png"><img src="docs/help/screenshots/round5-infrared.png" width="100%" alt="Leap infrared A and B previews and the motion detected between frames"></a></td>
+    <td width="50%" align="center" valign="top"><strong>Learn a performer’s range</strong><br>
+      <a href="docs/help/screenshots/round5-auto.png"><img src="docs/help/screenshots/round5-auto.png" width="100%" alt="Microphone peak calibration with a learned maximum of 0.12 and a response curve"></a></td>
+  </tr>
+</table>
 
-The French [Help and detailed tutorial](docs/TUTORIAL.html) explains input/data
-selection, individual signal controls, Grid, Optical Flow and other analyses,
-with real application screenshots. Open it from **Help / Tutorial** in the app.
+## Try your first route
 
-The October 4 maintenance update adds per-data Auto highest learning (click to
-start, click again to retain the peak), independent video/webcam/still/IR flips,
-selectable Leap stereo IR image data and previews, adjustable persistence decay,
-and Windows desktop launch without a console window. See the tutorial for use
-and the round-5 correction report for validation and deployment evidence.
+1. Run `INPUT-HUB-1.0.0-win64-portable.exe`, extract it to an empty folder and open **`inputhub.exe`**. Keep the DLLs and subfolders beside `inputhub.exe`.
+2. Click **Synthetic demo**. Watch the sine wave in the inspector, then open **Monitor out** to see the outgoing value.
+3. On the same PC, set an OSC receiver such as [TouchDesigner’s OSC In CHOP](https://docs.derivative.ca/OSC_In_CHOP) to UDP port **9010**. Look for `/ih/v1/source/synthetic/a/sine` from `127.0.0.1`. The [sample project](docs/phase5-demo.ihub) uses the same address and port.
+4. To try a physical source, open **Project inputs** and enable **Audio in**. Select the microphone’s **peak** signal, click **Auto · learn highest**, play the loudest passage, then click again to keep the peak. Choose **Send selected signal to OSC** and watch the new channel in the receiver.
 
-## Build on Windows
+## What you can build
+
+| Setting | Mapping to try |
+| --- | --- |
+| Live visuals | Divide a camera feed into a 4×4 grid. Map the energy of each cell to a tile in TouchDesigner. A dancer can light up one part of the projection at a time. |
+| Electronic music | Use the height of your palm to open a filter via MIDI CC. Map a pinch to a note, then use a pad on the APC Key 25 to trigger the next scene. |
+| Interactive installation | Learn the empty room with **Learn background**. Send the foreground mask through **Spout** and use motion energy over **OSC** to control the opacity of a second layer. |
+| Rehearsal | Record a performer’s signals as `.ihrec`. Loop the same phrase while adjusting a response curve, then save the routes and calibration in an `.ihub` project. |
+
+## How a pinch becomes a note
+
+On the test rig, the Leap delivered **eight to nine tracking frames** for every webcam frame on average. A filter needs the latest position. A synthesizer needs the instant the fingers meet. INPUT HUB timestamps both streams on a shared clock and keeps a separate event journal. You can smooth the palm’s trajectory and still keep the original timestamp of `pinch_on`.
+
+In [one ten-second hardware test](docs/PHASE_4_VALIDATION.md), the **Zoom Q2n-4K** delivered about **12.6 frames/s** and the **Leap Motion Controller 1** delivered about **106.8 tracking frames/s**. During those same ten seconds:
+
+| From the performer | At the receiving end |
+| --- | --- |
+| Webcam motion | **114 OSC packets** reached the local receiver. |
+| Thumb and index finger meeting | The virtual MIDI port received note-on and note-off messages for **note 60**. |
+| Motion mask from the webcam | INPUT HUB sent **114 Spout frames**. A separate application read the texture pixels. |
+
+The test also exposed a problem. The original controller detected extra transitions during two deliberate pinches. The test recorded 20 route updates and 40 MIDI sends. The default MIDI route in `--live` now spaces triggers by at least 300 ms. The event journal keeps every original transition.
+
+A [35-second test](docs/PHASE_6_VALIDATION.md) ran the webcam, headset mic, MIDI input, gamepad and Leap together. An OSC receiver counted **5,737 packets** after routing, and the Spout receiver resumed reading pixels after a restart. The focus and MIDI CC signals came from test generators.
+
+## Leap Motion Controller 1
+
+> The portable .exe omits the Orion DLLs. You only need this section for the original Leap Motion Controller.
+
+**[Orion 3.2.1 for Windows · official ZIP](https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/3.2.1/tracking-software-windows-3.2.1.zip)** (508 MB) · [Ultraleap version list](https://www.ultraleap.com/downloads/leap-controller/)
+
+For the original Leap Motion Controller, the tested setup uses **Orion 3.2.1** for USB tracking and the matching x64 libraries. The archive contains both the installer and the SDK.
+
+1. Extract the Ultraleap ZIP. If Orion 3.2.1 is already working, keep that setup. For a fresh install, run `Leap_Motion_Orion_Setup_win_3.2.1.exe` and check that the Orion service sees your hand.
+2. Close INPUT HUB. From `LeapSDK/lib/x64/`, copy **`LeapC.dll`** and **`Leap.dll`** next to `inputhub.exe`. LeapC provides tracking and infrared frames. Leap.dll provides legacy gestures such as swipe and key tap.
+3. Restart INPUT HUB. Open **Project inputs**, switch on **Leap Motion in** and move your hand above the controller. Check that the palm coordinates change in **Signals**.
+4. For stereo infrared, allow images in the Orion control panel. Enable **Leap IR cameras · A / B** and click **Open IR images**. IR A/B are camera views. HAND A/B are tracking slots.
+
+**Tracking works but the images are blank?** Check the image permission and open an IR preview to request frames. If the webcam and Leap compete for USB bandwidth, the [tested setup](docs/PHASE_4_VALIDATION.md) used separate direct USB ports. See [DLL paths and project overrides](docs/THIRD_PARTY.md#optional-leap-setup).
+
+### Two signals to try
+
+- **MIDI filter** · Select vertical palm position, learn its range and click **Send selected signal to MIDI**. Assign that CC to cutoff in your synthesizer.
+- **Infrared motion** · With the IR previews open, move one hand across both lenses. Compare the A and B motion curves. The previews preserve the original lens distortion.
+
+[Hand tracking and gestures](docs/PHASE_2_VALIDATION.md) · [Stereo IR test](docs/CORRECTIONS_2026-10-04_ROUND5.md) · [Dependencies and licenses](docs/THIRD_PARTY.md)
+
+## Inputs and drivers
+
+[Leap Motion Controller 1 setup](#leap-motion-controller-1) · [Device tests](docs/PHASE_2_VALIDATION.md)
+
+Enable the sources you need under **Project inputs → Inputs**. The portable app includes Qt, multimedia plugins and the Visual C++ runtime. A webcam, a video file or the built-in demo is enough to get started.
+
+| Input | What to set up on Windows | First signal to check |
+| --- | --- | --- |
+| [Zoom Q2n-4K](https://zoomcorp.com/en/us/video-recorders/video-recorders/q2n-4k-handy-video-recorder/q2n-4k-support/) or a USB webcam | Select **WEBCAM** on the Zoom. The [Zoom driver list](https://zoomcorp.com/en/us/Product_Driver/) specifies the standard Windows driver for this model. Allow [desktop camera access](https://support.microsoft.com/en-us/windows/privacy/windows-camera-microphone-and-privacy). | **Video / Camera in** → open the preview and move across the frame. Watch motion energy rise. |
+| Headset mic, Q2n-4K mic or audio interface | Allow [microphone access for desktop apps](https://support.microsoft.com/en-us/windows/privacy/windows-camera-microphone-and-privacy). Select the recording device in Windows. For a dedicated interface, follow the manufacturer’s driver instructions. | **Audio in** → speak into the mic. Check peak and RMS before learning the range. |
+| [Akai APC Key 25](https://support.akaipro.com/en/support/solutions/articles/69000802493-akai-pro-windows-11-compatibility) or another MIDI controller | Connect the USB controller and check its Windows MIDI input port. INPUT HUB opens available WinMM inputs. | **MIDI / CC in** → **MIDI Learn** → turn a knob. Look for its port and CC number. |
+| Freaks and Geeks A11AGH1 or a Windows gamepad | Check axes and buttons in `joy.cpl`. The app uses the [Microsoft GameInput runtime](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/input/overviews/input-faq). If the runtime is missing, Microsoft documents `winget install Microsoft.GameInput` from an elevated terminal. | **Gamepad in** → move one stick, then press a button. Check the continuous axis and the button event separately. |
+| OSC from a phone, tablet or another computer | Send OSC over UDP to the PC’s IP address on port **9000**. On the same PC, use `127.0.0.1`. | **OSC in** → **OSC Learn** → move a control. Its address appears in the signal list. |
+| Video or still image | Choose **Load video / image…** in **Project inputs**. A file uses the camera slot. Choose a mode under **Webcam format** to return to the webcam. | Play a clip for motion, or load a still for brightness, colour and grid cells. |
+
+The [device report](docs/PHASE_2_VALIDATION.md) records 6 axes and 14 buttons on the gamepad. The APC Key 25 port opened during testing. The MIDI message test used a loopback port. To inspect the devices Windows exposes to INPUT HUB, run `.\inputhub.exe --list-devices --list-device-modes` in the extracted folder.
+
+## Connecting other software
+
+- **OSC** · Enter the receiver’s IP address and UDP port. For a first test, use **127.0.0.1:9010** and [OSC In CHOP](https://docs.derivative.ca/OSC_In_CHOP). Browse [OSCQuery](docs/ROUTING.md) at `http://127.0.0.1:5678/` to inspect signal paths and values.
+- **MIDI** · Choose a hardware output or a virtual port shared with your music software. [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) is one option for a local connection. Select the same port in both apps and map a CC to a parameter.
+- **Spout** · Use a [Spout receiver](https://spout.zeal.co/index.html) on the same Windows PC to pick up `INPUT HUB Motion` or `INPUT HUB Foreground`. A DirectX 11 session is required for these textures. The portable includes the sender.
+
+**Live routing example.** The [routing guide](docs/ROUTING.md) maps `/ih/v1/event/leap/orion/semantic/a/pinch_on` to MIDI note 60. For a camera-only route, select `/ih/v1/source/video/camera/motion/energy` and send it to your OSC receiver.
+
+## Guides and source
+
+[Hardware-free project](docs/phase5-demo.ihub) · [Routing example](docs/phase4-routing-example.json) · [Record and replay](docs/PHASE_5_FORMATS.md) · [Headless mode](docs/HEADLESS.md) · [Build guide](docs/DEVELOPMENT.md) · [Third-party notices](docs/THIRD_PARTY.md)
+
+Open **Help / Tutorial** for the illustrated French tutorial. The [user guide](docs/USER_GUIDE.md) covers calibration, device selection and troubleshooting in French.
+
+<details>
+<summary><strong>Build, diagnostics, routing and session reference</strong></summary>
+
+The following commands are for building from source. For the portable release, start with the [first route](#try-your-first-route).
+
+### Build on Windows
 
 Requirements: CMake 3.24+, a C++20 compiler, Windows SDK, Qt 6.8+ with Quick,
 QuickControls2, Multimedia and Network. The verified local toolchain and hardware
@@ -76,17 +164,15 @@ cmake --build build-core --config Debug -- /m:1 /nr:false
 ctest --test-dir build-core -C Debug --output-on-failure
 ```
 
-On other C++20 platforms, select an appropriate CMake generator and pass
-`-DCMAKE_BUILD_TYPE=Debug` for a single-configuration build. Those platforms
-have not yet been verified. Qt is required when `INPUTHUB_BUILD_UI=ON`.
-The Windows MIDI adapter uses WinMM and opens every available input by default.
+For a single-configuration generator, pass `-DCMAKE_BUILD_TYPE=Debug`.
+The Windows MIDI adapter uses WinMM and opens all available inputs when enabled.
 The gamepad adapter uses Windows GameInput. If the local Orion 3.2.1 SDK is
 found, CMake enables the LeapC hand/infrared adapter and the separate legacy
 Leap.dll gesture recognizer. The legacy DLL is copied next to the development
 executable and delay-loaded; a missing SDK does not prevent the other sources
 from starting. Set `INPUTHUB_LEAPC_DLL` when the LeapC runtime is elsewhere.
 
-## Diagnostic use
+### Diagnostic use
 
 Run `inputhub --list-devices` to inspect Qt camera and microphone IDs/modes and
 Windows MIDI input indices and GameInput controllers. Fresh desktop projects
@@ -118,7 +204,7 @@ not the project-driven `inputhub --headless project.ihub` mode.
 See `docs/ARCHITECTURE.md`, `docs/PUBLIC_API.md`, `docs/ROUTING.md`,
 `PROJECT_STATUS.md` and the unchanged `docs/INPUT_HUB_CODEX_MASTER_COMMAND.md`.
 
-## Perception
+### Perception
 
 Use ECO / BALANCED / FULL to choose the work-image resolution and Leap/Face
 budgets. Video analysis follows fresh input frames by default; the optional
@@ -141,7 +227,7 @@ Additional checks: `inputhub-analysis-tests`, `inputhub-perception-tests`,
 rejections and CPU usage. It is a development test, not project-driven headless mode.
 Phase-3 validation evidence is in `docs/PHASE_3_VALIDATION.md`.
 
-## Interaction, routing and outputs
+### Interaction, routing and outputs
 
 The Routes tab shows live input, processed and output values, update rates,
 errors, destination status, media senders and the 22 sensor-independent
@@ -150,7 +236,7 @@ the running session. `--routing-config docs/phase4-routing-example.json` loads
 additional policies, routes, processors, destinations and templates at startup.
 This file remains a session input; editable `.ihub` projects are described below.
 
-Defaults: webcam motion energy to OSC UDP 9010, interaction focus_x to a second
+With `--live`, the default routes send webcam motion energy to OSC UDP 9010, interaction focus_x to a second
 OSC UDP 9011, Leap HAND A pinch-on to MIDI Note 60, OSCQuery HTTP on localhost
 5678, and five named Spout senders. Set `INPUTHUB_MIDI_OUT_PORT` to part of an
 output-port name; when unset, the first virtual loopback port is preferred.
@@ -162,12 +248,11 @@ The optional `INPUTHUB_CAMERA_WIDTH`, `INPUTHUB_CAMERA_HEIGHT` and
 `INPUTHUB_CAMERA_FPS` environment variables select an acquisition mode;
 the matching JPEG format is preferred when available to reduce USB bandwidth.
 For the tested Q2n-4K, `864`, `480` and `15` with
-`QT_MEDIA_BACKEND=windows` select the validated mode. The old Leap Motion
-Controller needed a separate direct PC USB port during the simultaneous test.
+`QT_MEDIA_BACKEND=windows` select the validated mode. The test used separate USB ports for the webcam and Leap.
 
-## Creative workspace, projects and replay
+### Creative workspace, projects and replay
 
-The default view guides a user from **Sources** to **Signals** to **Routes &
+The default view guides you from **Sources** to **Signals** to **Routes &
 Outputs**. Click a signal to inspect its live value and recent history, then
 send it to OSC or MIDI CC. OSC/MIDI Learn selects the next incoming control.
 Room, microphone, Leap and generic range calibration live in the inspector;
@@ -190,3 +275,5 @@ speed or loop from the bottom bar. Playback uses the same public signal paths
 as live sources while the physical adapters are stopped in software. The
 [format and workflow guide](docs/PHASE_5_FORMATS.md) describes the files,
 calibration and limits. No Python or TouchDesigner runtime is required.
+
+</details>
