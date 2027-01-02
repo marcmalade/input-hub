@@ -10,7 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe"><img src="docs/media/download-en.svg" width="396" alt="Download INPUT HUB portable for Windows x64 without Orion"></a><br>
-  <a href="https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/3.2.1/tracking-software-windows-3.2.1.zip">Download Orion 3.2.1 for Windows (ZIP, 508 MB)</a> · <a href="#inputs-and-drivers">Inputs and dependencies guide</a>
+  <a href="https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/3.2.1/tracking-software-windows-3.2.1.zip">Download Orion 3.2.1 for Windows (ZIP, 508 MB)</a> · <a href="#inputs-and-drivers">Inputs and dependencies guide</a><br>
+  <a href="docs/TUTORIAL.en.md"><strong>Open the illustrated tutorial</strong></a>
 </p>
 
 <p align="center">
@@ -125,7 +126,7 @@ The [device report](docs/PHASE_2_VALIDATION.md) records 6 axes and 14 buttons on
 
 [Hardware-free project](docs/phase5-demo.ihub) · [Routing example](docs/phase4-routing-example.json) · [Record and replay](docs/PHASE_5_FORMATS.md) · [Headless mode](docs/HEADLESS.md) · [Build guide](docs/DEVELOPMENT.md) · [Third-party notices](docs/THIRD_PARTY.md)
 
-Open **Help / Tutorial** for the illustrated French tutorial. The [user guide](docs/USER_GUIDE.md) covers calibration, device selection and troubleshooting in French.
+Read the [illustrated tutorial](docs/TUTORIAL.en.md) in English or open **Help / Tutorial** for the offline French edition. The [user guide](docs/USER_GUIDE.md) covers calibration, device selection and troubleshooting in French.
 
 <details>
 <summary><strong>Build, diagnostics, routing and session reference</strong></summary>

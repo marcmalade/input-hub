@@ -10,7 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/marcmalade/input-hub/releases/download/v1.0.0/INPUT-HUB-1.0.0-win64-portable.exe"><img src="docs/media/download-fr.svg" width="396" alt="Télécharger INPUT HUB portable pour Windows 64 bits sans Orion"></a><br>
-  <a href="https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/3.2.1/tracking-software-windows-3.2.1.zip">Télécharger Orion 3.2.1 pour Windows (ZIP, 508 Mo)</a> · <a href="#entrées-et-pilotes">Guide des entrées et dépendances</a>
+  <a href="https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/3.2.1/tracking-software-windows-3.2.1.zip">Télécharger Orion 3.2.1 pour Windows (ZIP, 508 Mo)</a> · <a href="#entrées-et-pilotes">Guide des entrées et dépendances</a><br>
+  <a href="docs/TUTORIAL.fr.md"><strong>Ouvrir le tutoriel illustré</strong></a>
 </p>
 
 <p align="center">
@@ -125,7 +126,7 @@ Le [rapport de test des périphériques](docs/PHASE_2_VALIDATION.md) recense 6 a
 
 [Projet sans périphérique](docs/phase5-demo.ihub) · [Exemple de routage](docs/phase4-routing-example.json) · [Enregistrement et relecture](docs/PHASE_5_FORMATS.md) · [Mode sans interface](docs/HEADLESS.md) · [Compilation](docs/DEVELOPMENT.md) · [Licences des composants](docs/THIRD_PARTY.md)
 
-Ouvrez **Help / Tutorial** pour consulter le tutoriel illustré en français. Le [guide utilisateur](docs/USER_GUIDE.md) détaille le calibrage, le choix des périphériques et le dépannage.
+Consultez le [tutoriel illustré](docs/TUTORIAL.fr.md) en ligne ou ouvrez **Help / Tutorial** dans l’application pour le lire hors connexion. Le [guide utilisateur](docs/USER_GUIDE.md) détaille le calibrage, le choix des périphériques et le dépannage.
 
 <details>
 <summary><strong>Compilation, diagnostic, routage et sessions</strong></summary>
